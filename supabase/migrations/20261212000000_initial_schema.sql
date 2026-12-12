@@ -37,3 +37,34 @@ create table profiles (
 -- RLS setup example for roles
 alter table roles enable row level security;
 create policy "Authenticated users can view roles" on roles for select using (auth.role() = 'authenticated');
+
+-- 2. Branches & Warehouses
+create table branches (
+  id uuid primary key default uuid_generate_v4(),
+  name text not null,
+  code text not null unique,
+  address text,
+  phone text,
+  is_active boolean default true,
+  created_at timestamptz default now()
+);
+
+create table warehouses (
+  id uuid primary key default uuid_generate_v4(),
+  branch_id uuid references branches(id) on delete cascade,
+  name text not null,
+  code text not null unique,
+  is_default boolean default false,
+  created_at timestamptz default now()
+);
+
+-- 3. Inventory Management (Basic Tables)
+create table categories (
+  id uuid primary key default uuid_generate_v4(),
+  name_ar text,
+  name_fr text,
+  name_en text not null,
+  slug text not null unique,
+  parent_id uuid references categories(id),
+  created_at timestamptz default now()
+);
