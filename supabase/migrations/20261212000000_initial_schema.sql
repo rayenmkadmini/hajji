@@ -23,21 +23,6 @@ create table role_permissions (
   primary key (role_id, permission_id)
 );
 
-create table profiles (
-  id uuid references auth.users(id) primary key,
-  full_name text,
-  email text,
-  phone text,
-  role_id uuid references roles(id),
-  is_active boolean default true,
-  created_at timestamptz default now(),
-  updated_at timestamptz default now()
-);
-
--- RLS setup example for roles
-alter table roles enable row level security;
-create policy "Authenticated users can view roles" on roles for select using (auth.role() = 'authenticated');
-
 -- 2. Branches & Warehouses
 create table branches (
   id uuid primary key default uuid_generate_v4(),
@@ -58,7 +43,30 @@ create table warehouses (
   created_at timestamptz default now()
 );
 
--- 3. Inventory Management (Basic Tables)
+-- 3. Profiles (extends Supabase auth.users)
+create table profiles (
+  id uuid references auth.users(id) primary key,
+  full_name text,
+  email text,
+  phone text,
+  role_id uuid references roles(id),
+  branch_id uuid references branches(id),
+  is_active boolean default true,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- RLS setup example for roles
+alter table roles enable row level security;
+create policy "Authenticated users can view roles" on roles for select using (auth.role() = 'authenticated');
+
+-- RLS for branches (will be refined in security remediation migration)
+alter table branches enable row level security;
+
+-- RLS for warehouses (will be refined in security remediation migration)
+alter table warehouses enable row level security;
+
+-- 4. Inventory Management (Basic Tables)
 create table categories (
   id uuid primary key default uuid_generate_v4(),
   name_ar text,
@@ -68,3 +76,6 @@ create table categories (
   parent_id uuid references categories(id),
   created_at timestamptz default now()
 );
+
+-- RLS for categories (will be refined in security remediation migration)
+alter table categories enable row level security;
